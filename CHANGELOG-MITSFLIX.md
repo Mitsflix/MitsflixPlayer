@@ -4,7 +4,7 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
-## v5.2.2.10
+## v5.2.2.11
 - **Playlists stay up to date by themselves:** a new playlist is now set to refresh every time the app starts (you can still change it when adding it, or later in Settings)
 - **TV guide added for you:** the playlist's own TV guide is added automatically when you add the playlist, and it refreshes every time the app starts too
 
