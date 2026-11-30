@@ -49,6 +49,7 @@ import tv.own.owntv.core.settings.EpgRefresh
 import tv.own.owntv.core.settings.PanelSection
 import tv.own.owntv.core.settings.PanelShares
 import tv.own.owntv.core.settings.GuideWidthShares
+import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
@@ -1217,7 +1218,7 @@ class SettingsViewModel(
         pass: String,
         userAgent: String = "",
         epgUrl: String = "",
-        autoRefresh: PlaylistRefresh = PlaylistRefresh.STARTUP,
+        autoRefresh: PlaylistRefresh = PlaylistRefresh(PlaylistAutoRefresh.STARTUP),
         live: SyncScopeChoice = SyncScopeChoice.Now,
         movies: SyncScopeChoice = SyncScopeChoice.Now,
         series: SyncScopeChoice = SyncScopeChoice.Now,
@@ -1330,7 +1331,7 @@ class SettingsViewModel(
         deviceId2: String = "",
         signature: String = "",
         userAgent: String = "",
-        autoRefresh: PlaylistRefresh = PlaylistRefresh.STARTUP,
+        autoRefresh: PlaylistRefresh = PlaylistRefresh(PlaylistAutoRefresh.STARTUP),
         isDefault: Boolean = false,
         live: SyncScopeChoice = SyncScopeChoice.Now,
         movies: SyncScopeChoice = SyncScopeChoice.Later,
@@ -1348,7 +1349,7 @@ class SettingsViewModel(
         )
     }
 
-    fun addM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.STARTUP, isDefault: Boolean = false, httpReferer: String = "") = runImport {
+    fun addM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh(PlaylistAutoRefresh.STARTUP), isDefault: Boolean = false, httpReferer: String = "") = runImport {
         importer.m3u(name, url, userAgent, epgUrl, autoRefresh, makeDefault = isDefault, httpReferer = httpReferer)
     }
 

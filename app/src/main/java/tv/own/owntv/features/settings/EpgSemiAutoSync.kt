@@ -2,6 +2,7 @@ package tv.own.owntv.features.settings
 
 import kotlinx.coroutines.CancellationException
 import org.koin.core.context.GlobalContext
+import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.database.entity.SourceEntity
@@ -34,7 +35,7 @@ suspend fun runSemiAutoEpgSync(
         // Two feeds of one playlist share its name and are told apart by the URL shown beneath it.
         val epgSource = store.getAll().firstOrNull { it.url == url } ?: store.add(source.name, url, source.userAgent).also {
             // Mitsflix: a playlist's own guide refreshes every time the app starts, like the playlist itself.
-            runCatching { GlobalContext.get().get<SettingsRepository>().setEpgAutoRefresh(it.id, EpgRefresh.STARTUP) }
+            runCatching { GlobalContext.get().get<SettingsRepository>().setEpgAutoRefresh(it.id, EpgRefresh(EpgAutoRefresh.STARTUP)) }
         }
         val now = System.currentTimeMillis()
         try {

@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.epg.EpgSource
+import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.sync.work.EpgSyncState
@@ -83,7 +84,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
     if (adding || editing != null) {
         EpgSourceForm(
             initial = editing,
-            initialAutoRefresh = editing?.let { autoRefreshMap[it.id] ?: EpgRefresh.OFF } ?: EpgRefresh.STARTUP,
+            initialAutoRefresh = editing?.let { autoRefreshMap[it.id] ?: EpgRefresh.OFF } ?: EpgRefresh(EpgAutoRefresh.STARTUP),
             initialUseLogos = editing?.let { it.id in useLogosIds } ?: false,
             loadPlaylistOptions = { vm.playlistEpgOptions() },
             onSave = { name, url, ua, autoRefresh, useLogos ->
