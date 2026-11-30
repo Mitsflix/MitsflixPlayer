@@ -97,7 +97,7 @@ fun AddSourceScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     initial: SourceEntity? = null,
-    initialAutoRefresh: PlaylistRefresh = PlaylistRefresh.OFF,
+    initialAutoRefresh: PlaylistRefresh = PlaylistRefresh.STARTUP,
     initialIsDefault: Boolean = false,
     showDefaultToggle: Boolean = true,
     // Editing only: opens the same playlist's page in a browser on another device. Its submission comes

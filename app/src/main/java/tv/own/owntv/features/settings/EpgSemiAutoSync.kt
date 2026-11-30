@@ -1,6 +1,9 @@
 package tv.own.owntv.features.settings
 
 import kotlinx.coroutines.CancellationException
+import org.koin.core.context.GlobalContext
+import tv.own.owntv.core.settings.EpgRefresh
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.repository.EpgRepository
@@ -29,7 +32,10 @@ suspend fun runSemiAutoEpgSync(
     for (url in urls) {
         // Show up in Settings → EPG Sources like any other feed (so the user can re-sync / delete it there).
         // Two feeds of one playlist share its name and are told apart by the URL shown beneath it.
-        val epgSource = store.getAll().firstOrNull { it.url == url } ?: store.add(source.name, url, source.userAgent)
+        val epgSource = store.getAll().firstOrNull { it.url == url } ?: store.add(source.name, url, source.userAgent).also {
+            // Mitsflix: a playlist's own guide refreshes every time the app starts, like the playlist itself.
+            runCatching { GlobalContext.get().get<SettingsRepository>().setEpgAutoRefresh(it.id, EpgRefresh.STARTUP) }
+        }
         val now = System.currentTimeMillis()
         try {
             val written = epgRepository.refreshUrl(epgSource.id, epgSource.url, epgSource.userAgent) { _, count ->
