@@ -50,6 +50,10 @@ import tv.own.owntv.core.theme.UiZoom
 
 open class MainActivity : ComponentActivity() {
     companion object {
+        // The Stage design's screen (1920 × 1080 design pixels) and its 1.8 design pixels per dp.
+        private const val DESIGN_W = 1920f
+        private const val DESIGN_H = 1080f
+        private const val DESIGN_PX_PER_DP = 1.8f
         private const val TAG = "OwnTVHome"
 
         /** Bounded wait for the startup database probe (see [probeDatabase]). */
@@ -402,9 +406,22 @@ open class MainActivity : ComponentActivity() {
                     val path = bgImagePath
                     value = produceBlurredBackdrop(path, rootSizePx, supportsFrostPyramid)
                 }
+                // Mitsflix: phones, tablets and folding phones. The layout is drawn for a 1920 × 1080 TV screen;
+                // at the phone's own density it came out about a third taller than the screen, and on an
+                // unfolded or flip phone (which may ignore the landscape lock) far wider too, so the bottom
+                // of pages and the side panels with their buttons were cut off. On a touchscreen the whole
+                // layout is fitted to the screen instead; UI Zoom still makes it bigger or smaller from there.
+                val conf = androidx.compose.ui.platform.LocalConfiguration.current
+                val touchScreen = tv.own.owntv.ui.theme.MitsflixTheme.isTouchDevice()
+                val zoomDensity = if (touchScreen && conf.screenWidthDp > 0 && conf.screenHeightDp > 0) {
+                    val pxPerDesignPx = minOf(conf.screenWidthDp * base.density / DESIGN_W, conf.screenHeightDp * base.density / DESIGN_H)
+                    pxPerDesignPx * DESIGN_PX_PER_DP * uiZoomPercent / UiZoom.DEFAULT
+                } else {
+                    base.density * UiZoom.factor(uiZoomPercent)
+                }
                 CompositionLocalProvider(
                     LocalDensity provides Density(
-                        base.density * UiZoom.factor(uiZoomPercent),
+                        zoomDensity,
                         base.fontScale * UiFontScale.factor(fontCustomization.sizePercent),
                     ),
                     LocalUiFontScaleFactor provides UiFontScale.factor(fontCustomization.sizePercent),

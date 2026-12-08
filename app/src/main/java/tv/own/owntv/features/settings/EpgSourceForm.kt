@@ -142,6 +142,17 @@ internal fun EpgSourceForm(
                 hints = keys(ok to stringResource(R.string.settings_key_switch), back to parent), extra = submitButton,
             ),
         )
+        // Mitsflix: on a touchscreen the save button is also the last row, so it's always one tap away
+        // (on a remote it lives in the side panel, ▶ from any row).
+        if (url.isNotBlank() && tv.own.owntv.ui.theme.MitsflixTheme.isTouchDevice()) {
+            StageSettingRow(
+                icon = OwnTVIcon.DOWNLOADS,
+                title = submitLabel,
+                desc = null,
+                value = null,
+                onClick = { onSave(name, url, ua, autoRefresh, useLogos) },
+            )
+        }
     }
 
     if (showPlaylistPicker) {

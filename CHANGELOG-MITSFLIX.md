@@ -4,6 +4,10 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
+## v5.2.2.14
+- **Fits phone, tablet and folding-phone screens:** on a touchscreen the whole app is now sized to fit the screen, so the bottom of every page and the side panels (with their Save, Edit and other buttons) are always in view, on flip and folding phones too. Want everything bigger? Settings, UI Zoom still works from there
+- **EPG sources on touchscreens:** the add/edit form has its Save & sync button as a row at the bottom, and tapping a guide shows its Edit, Delete and other buttons alongside
+
 ## v5.2.2.13
 - **Swipe through Trending on phones and tablets:** swipe left on the big Trending picture on Home for the next title, right for the previous one
 
