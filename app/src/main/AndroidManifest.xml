@@ -389,6 +389,10 @@
             </intent-filter>
         </receiver>
         <service
+            android:name=".features.update.UpdateDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
             android:name=".features.autostart.WakeListenerService"
             android:process=":autostart"
             android:exported="false"

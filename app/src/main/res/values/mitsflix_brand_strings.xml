@@ -74,4 +74,7 @@
     <string name="setup_welcome_title">Welcome to Mitsflix Player</string>
     <string name="setup_line_app_icon">How Mitsflix Player appears on the TV’s home screen</string>
     <string name="setup_line_app_icon_mobile">How Mitsflix Player appears on your home screen</string>
+    <string name="mitsflix_update_channel">App updates</string>
+    <string name="mitsflix_update_downloading_title">Mitsflix Player update</string>
+    <string name="mitsflix_update_ready">Downloaded. Tap to open Mitsflix Player and finish installing.</string>
 </resources>
