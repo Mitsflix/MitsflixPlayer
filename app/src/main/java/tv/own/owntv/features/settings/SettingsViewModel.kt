@@ -1136,7 +1136,7 @@ class SettingsViewModel(
             val newUser = user.trim().takeIf { it.isNotBlank() } ?: existing.username.takeUnless { stalker }
             val updated = existing.copy(
                 name = name.ifBlank { existing.name },
-                url = urlOrServer.trim().ifBlank { existing.url },
+                url = urlOrServer.trim().ifBlank { existing.url }.let { if (existing.type == tv.own.owntv.core.model.SourceType.XTREAM) tv.own.owntv.MitsflixDefaults.cleanServerUrl(it) else it },
                 username = newUser,
                 password = if (stalker && newUser == null) null else pass.takeIf { it.isNotBlank() } ?: existing.password,
                 mac = newMac,

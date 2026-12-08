@@ -101,7 +101,42 @@ object MitsflixDefaults {
                 prefs.edit().putBoolean(EPG_EXISTING, true).apply()
             }
         }
+
+        // Xtream server addresses typed with a slip ("Http:/CF.126762.xyz"): the playlist still loads that
+        // way, but every channel and film fails to open. Fix the address and resync, so the stored stream
+        // links are rebuilt from the corrected one. Checked on every start; costs nothing when all is well.
+        runCatching {
+            val dao = koin.get<SourceDao>()
+            for (source in dao.getAllOnce()) {
+                if (source.type != tv.own.owntv.core.model.SourceType.XTREAM) continue
+                val clean = cleanServerUrl(source.url)
+                if (clean.isEmpty() || clean == source.url) continue
+                dao.update(source.copy(url = clean))
+                koin.get<CatalogSyncScheduler>().enqueueSync(source.id, reason = FIXED_ADDRESS)
+            }
+        }
     }
+
+    /**
+     * An Xtream server address as the players need it: TV keyboards capitalise the first letter and a
+     * missing slash is easy to miss ("Http:/CF.126762.xyz/" becomes "http://cf.126762.xyz"). The scheme
+     * and host are lower-cased and given both slashes; spaces and a trailing slash are dropped.
+     */
+    fun cleanServerUrl(raw: String): String {
+        val s = raw.replace(WHITESPACE, "")
+        if (s.isEmpty()) return s
+        val m = SCHEME.find(s)
+        val scheme = m?.groupValues?.get(1)?.lowercase() ?: HTTP
+        val rest = if (m != null) s.substring(m.range.last + 1) else s
+        val cut = rest.indexOf('/').let { if (it < 0) rest.length else it }
+        return (scheme + SCHEME_SEP + rest.substring(0, cut).lowercase() + rest.substring(cut)).trimEnd('/')
+    }
+
+    private val SCHEME = Regex("^(https?):/*", RegexOption.IGNORE_CASE)
+    private val WHITESPACE = Regex("\\s+")
+    private const val HTTP = "http"
+    private const val SCHEME_SEP = "://"
+    private const val FIXED_ADDRESS = "fixed_address"
 
     /**
      * Turns the Recent channels row on for every profile that hasn't had it yet. Run at start-up and

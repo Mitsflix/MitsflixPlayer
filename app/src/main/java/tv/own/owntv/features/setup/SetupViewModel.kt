@@ -118,7 +118,7 @@ class SetupViewModel(
         preferHls: Boolean = false,
         httpReferer: String = "",
     ) = runImport {
-        importer.xtream(name, server, username, password, userAgent, epgUrl, autoRefresh, live, movies, series, preferHls, httpReferer = httpReferer)
+        importer.xtream(name, tv.own.owntv.MitsflixDefaults.cleanServerUrl(server), username, password, userAgent, epgUrl, autoRefresh, live, movies, series, preferHls, httpReferer = httpReferer)
     }
 
     fun startStalker(
