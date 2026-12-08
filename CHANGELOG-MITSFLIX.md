@@ -4,6 +4,9 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
+## v5.2.2.13
+- **Swipe through Trending on phones and tablets:** swipe left on the big Trending picture on Home for the next title, right for the previous one
+
 ## v5.2.2.12
 - **Server address slips fixed automatically:** a server address typed with a capital letter or a missing slash (like "Http:/CF.126762.xyz") let the playlist load but nothing would play. The app now tidies the address when a playlist is added or edited, and fixes playlists already added that way on the next start (they refresh once so everything plays)
 

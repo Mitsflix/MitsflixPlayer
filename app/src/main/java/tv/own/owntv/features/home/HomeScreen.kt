@@ -11,6 +11,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -878,6 +880,24 @@ private fun TrendingHero(
         Modifier
             .fillMaxWidth()
             .height(HeroHeight)
+            // Mitsflix: on phones and tablets a sideways swipe across the hero goes to the next (swipe
+            // left) or previous (swipe right) trending title, both ways round; the remote keeps ◀ ▶.
+            .pointerInput(activeIndex, items.size) {
+                val minSwipe = 48.dp.toPx()
+                var total = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = {
+                        val n = items.size
+                        if (n > 1 && kotlin.math.abs(total) > minSwipe) {
+                            navigate(if (total < 0) (activeIndex + 1) % n else (activeIndex - 1 + n) % n)
+                        }
+                    },
+                ) { change, amount ->
+                    change.consume()
+                    total += amount
+                }
+            }
             .onFocusChanged {
                 heroHasFocus = it.hasFocus
                 onFocusChanged(it.hasFocus)
