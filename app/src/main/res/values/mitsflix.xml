@@ -17,4 +17,8 @@
     <string name="mitsflix_open_site" translatable="false">Open website</string>
     <string name="mitsflix_add_playlist_now" translatable="false">Add playlist</string>
     <string name="mitsflix_upstream_credit" translatable="false">Mitsflix Player is based on OwnTV by ahXN00, free software under the GNU GPL v3. Source code: github.com/Mitsflix/MitsflixPlayer</string>
+    <!-- App update downloading in the background (UpdateDownloadService). -->
+    <string name="mitsflix_update_channel">App updates</string>
+    <string name="mitsflix_update_downloading_title">Mitsflix Player update</string>
+    <string name="mitsflix_update_ready">Downloaded. Tap to open Mitsflix Player and finish installing.</string>
 </resources>
