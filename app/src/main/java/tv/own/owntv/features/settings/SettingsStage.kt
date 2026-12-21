@@ -698,7 +698,8 @@ fun StageSettingRow(
                     )
                 }
             }
-            if (value != null) SettingValueView(value)
+            // A disabled row's "−" / "+" must not change it either.
+            if (value != null) SettingValueView(value, onStep.takeIf { enabled })
         }
     }
 }
@@ -706,7 +707,7 @@ fun StageSettingRow(
 private val FocusedDesc: Color @Composable get() = StageColors.FxLine
 
 @Composable
-private fun SettingValueView(value: SettingValue) {
+private fun SettingValueView(value: SettingValue, onStep: ((Int) -> Unit)?) {
     val a = stageAccent
     val valueStyle = stageText(18, 700)
     Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
@@ -722,7 +723,7 @@ private fun SettingValueView(value: SettingValue) {
                 }
                 OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(20.mpx))
             }
-            is SettingValue.Stepper -> StageStepper(value.text)
+            is SettingValue.Stepper -> StageStepper(value.text, onStep)
             is SettingValue.Segmented -> SegmentedDisplay(value.options, value.selected)
             is SettingValue.Saved -> {
                 Text(value.text, style = valueStyle, color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -906,9 +907,9 @@ fun StageFieldRow(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
     /** The panel text while focused; null in a popup, which has no panel. */
     help: SettingHelp? = null,
-    modifier: Modifier = Modifier,
     placeholder: String = "",
     password: Boolean = false,
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
@@ -938,6 +939,11 @@ fun StageFieldRow(
         if (editing) {
             imeWatcher?.onImeRequested()
             runCatching { fieldFocus.requestFocus() }
+            // The field's input session starts on the frame after it takes focus. Asked for in the same
+            // frame, the keyboard inside a popup's own window either never opened or opened without
+            // focus, greyed out behind the D-pad.
+            androidx.compose.runtime.withFrameNanos { }
+            kotlinx.coroutines.delay(50)
             keyboard?.show()
             kotlinx.coroutines.delay(120)
             runCatching { bring.bringIntoView() }

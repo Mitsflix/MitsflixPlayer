@@ -1,9 +1,12 @@
 package tv.own.owntv
 
 import android.content.Context
+import java.io.File
 import kotlinx.coroutines.flow.first
 import org.koin.core.context.GlobalContext
+import tv.own.owntv.core.database.dao.DownloadDao
 import tv.own.owntv.core.database.dao.ProfileDao
+import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.model.HomeRow
 import tv.own.owntv.core.epg.EpgSourceStore
@@ -115,7 +118,49 @@ object MitsflixDefaults {
                 koin.get<CatalogSyncScheduler>().enqueueSync(source.id, reason = FIXED_ADDRESS)
             }
         }
+
+        mitsflixDownloadFolder(context)
     }
+
+    /**
+     * Downloads go in a "Mitsflix" folder in the app's storage, not OwnTV core's "OwnTV" folder. The
+     * setting points there unless the user picked a folder of their own; finished downloads already in
+     * the OwnTV folder are moved across (each file, then its record), and the OwnTV folder is removed
+     * once nothing is left in it. Anything still downloading stays where it is until it finishes, and a
+     * file that can't be moved is left where it is and still plays. Checked on every start.
+     */
+    private suspend fun mitsflixDownloadFolder(context: Context) {
+        val koin = GlobalContext.get()
+        val main = context.getExternalFilesDir(null) ?: context.filesDir
+        val bases = (context.getExternalFilesDirs(null).filterNotNull() + main + context.filesDir).distinctBy { it.absolutePath }
+        runCatching {
+            val settings = koin.get<SettingsRepository>()
+            val current = settings.downloadRoot.first()
+            val base = if (current.isBlank()) main else bases.firstOrNull { File(it, OLD_FOLDER).absolutePath == current.trimEnd('/') }
+            if (base != null) {
+                val target = File(base, NEW_FOLDER).apply { mkdirs() }
+                if (target.isDirectory && target.canWrite()) settings.setDownloadRoot(target.absolutePath)
+            }
+        }
+        runCatching {
+            val dao = koin.get<DownloadDao>()
+            for (d in dao.byStatus(DownloadStatus.COMPLETED)) {
+                val path = d.filePath ?: continue
+                val base = bases.firstOrNull { path.startsWith(File(it, OLD_FOLDER).absolutePath + File.separator) } ?: continue
+                val from = File(path)
+                val to = File(File(base, NEW_FOLDER), path.removePrefix(File(base, OLD_FOLDER).absolutePath + File.separator))
+                if (!from.isFile || to.exists()) continue
+                to.parentFile?.mkdirs()
+                if (!from.renameTo(to)) continue
+                if (runCatching { dao.upsert(d.copy(filePath = to.absolutePath)) }.isFailure) from.let { to.renameTo(it) }
+            }
+        }
+        for (base in bases) runCatching {
+            val old = File(base, OLD_FOLDER)
+            if (old.isDirectory && old.walkTopDown().none { it.isFile }) old.deleteRecursively()
+        }
+    }
+
 
     /**
      * An Xtream server address as the players need it: TV keyboards capitalise the first letter and a
@@ -137,6 +182,9 @@ object MitsflixDefaults {
     private const val HTTP = "http"
     private const val SCHEME_SEP = "://"
     private const val FIXED_ADDRESS = "fixed_address"
+    // Folder names on disk, not words shown to anyone.
+    private const val OLD_FOLDER = "OwnTV"
+    private const val NEW_FOLDER = "Mitsflix"
 
     /**
      * Turns the Recent channels row on for every profile that hasn't had it yet. Run at start-up and

@@ -4,6 +4,10 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
+## v5.2.3.1
+- **Built on OwnTV 5.2.3:** skip intro, recap and end credits on films and series; a catch-up Archive page with a channel's past days; the TV Guide keeps the category you were in; smoother sport on TVs that offer 50 Hz; voice search; and lots of smaller fixes
+- **Downloads are saved in a Mitsflix folder:** new downloads go in a folder called Mitsflix in the app's storage, and films you've already downloaded are moved there the next time the app starts (anything still downloading moves once it's finished). A folder you picked yourself is left as it is
+
 ## v5.2.2.15
 - **App updates keep downloading when you leave the app:** the update now downloads with a progress notification and carries on if you switch to another app or go home, instead of stopping or failing. When it's done the installer opens; if you were elsewhere, tap the notification to finish
 

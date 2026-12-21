@@ -17,13 +17,11 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.sports.FollowedTeam
 import tv.own.owntv.core.sports.RebuildState
 import tv.own.owntv.core.sports.SportsActivityTracker
-import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.SportsConfig
 import tv.own.owntv.core.sports.SportsMemory
 import tv.own.owntv.core.sports.SportsRepository
 import tv.own.owntv.core.sports.SportsSource
 import tv.own.owntv.core.sports.SportsSuggestion
-import tv.own.owntv.core.sports.model.Team
 import java.util.Locale
 
 /**

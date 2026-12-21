@@ -39,7 +39,8 @@ jobs:
           LATEST=$(git tag -l 'owntv/v*' --sort=-v:refname | head -n1)
           VERSION="${LATEST#owntv/}"
           echo "OwnTV's newest release: $VERSION"
-          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+          # Done already: tagged, or merged by hand (then released under a Mitsflix number like v5.2.3.1).
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null || git merge-base --is-ancestor "refs/tags/owntv/$VERSION" HEAD; then
             echo "Mitsflix Player already has $VERSION. Nothing to do."
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
