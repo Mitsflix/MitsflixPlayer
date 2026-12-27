@@ -56,6 +56,8 @@ open class MainActivity : ComponentActivity() {
         private const val DESIGN_W = 1920f
         private const val DESIGN_H = 1080f
         private const val DESIGN_PX_PER_DP = 1.8f
+        private const val PHONE_BOOST = 1.25f
+        private const val PHONE_MAX_SW_DP = 600
         private const val TAG = "OwnTVHome"
 
         /** Bounded wait for the startup database probe (see [probeDatabase]). */
@@ -155,6 +157,22 @@ open class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    // Mitsflix: on phones and tablets the status and navigation bars sat on top of the app (the phone's clock
+    // over the page titles and the app's own clock). They're hidden; a swipe from the edge brings them back
+    // for a moment.
+    private fun hideSystemBars() {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) hideSystemBars()
+    }
+
     override fun onResume() {
         super.onResume()
         handOff.onActivityResumed()
@@ -211,6 +229,7 @@ open class MainActivity : ComponentActivity() {
         // (either way up). TVs are landscape already and are left alone.
         if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)) {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            hideSystemBars()
         }
         tv.own.owntv.features.pip.PictureInPictureWindow.attach(this, get())
         // The window only pauses the activity, so onStop's relock never runs while it is open: going into
@@ -427,7 +446,10 @@ open class MainActivity : ComponentActivity() {
                 val touchScreen = tv.own.owntv.ui.theme.MitsflixTheme.isTouchDevice()
                 val zoomDensity = if (touchScreen && conf.screenWidthDp > 0 && conf.screenHeightDp > 0) {
                     val pxPerDesignPx = minOf(conf.screenWidthDp * base.density / DESIGN_W, conf.screenHeightDp * base.density / DESIGN_H)
-                    pxPerDesignPx * DESIGN_PX_PER_DP * uiZoomPercent / UiZoom.DEFAULT
+                    // Fitting the whole TV layout onto a phone made everything about two-thirds of normal phone
+                    // size ("really zoomed out"), so phones get it bigger; the pages scroll for the rest.
+                    val phone = conf.smallestScreenWidthDp in 1 until PHONE_MAX_SW_DP
+                    pxPerDesignPx * DESIGN_PX_PER_DP * (if (phone) PHONE_BOOST else 1f) * uiZoomPercent / UiZoom.DEFAULT
                 } else {
                     base.density * UiZoom.factor(uiZoomPercent)
                 }
