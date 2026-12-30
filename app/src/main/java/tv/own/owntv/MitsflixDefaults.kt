@@ -120,6 +120,43 @@ object MitsflixDefaults {
         }
 
         mitsflixDownloadFolder(context)
+        mitsflixGuide()
+    }
+
+    /**
+     * The Mitsflix TV guide (mitsflix.com/guide.xml.gz: the EPGenius Strong 8K guide, trimmed to Strong 8K's
+     * channels and refreshed daily). When the app has a Mitsflix playlist it's added to the EPG sources,
+     * downloaded at most every [GUIDE_EVERY_MS], and after each download the Mitsflix channels that still
+     * have no guide are matched to it by name, confident matches only (the same as the Guide's Auto-match),
+     * for every profile. Channels that already have a working guide from the playlist itself are left alone.
+     */
+    private suspend fun mitsflixGuide() {
+        val koin = GlobalContext.get()
+        runCatching {
+            val sourceDao = koin.get<SourceDao>()
+            val ours = sourceDao.getAllOnce().filter { s -> MITSFLIX_HOSTS.any { s.url.lowercase().contains(it) } }.map { it.id }.toSet()
+            if (ours.isEmpty()) return
+            val store = koin.get<EpgSourceStore>()
+            val guide = store.getAll().firstOrNull { it.url == GUIDE_URL } ?: store.add(GUIDE_NAME, GUIDE_URL, null)
+            val now = System.currentTimeMillis()
+            val last = guide.lastSyncAt
+            if (last != null && guide.lastError == null && now - last < GUIDE_EVERY_MS) return
+            try {
+                koin.get<EpgRepository>().refreshUrl(guide.id, guide.url, guide.userAgent)
+                store.setSynced(guide.id, now, null)
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                store.setSynced(guide.id, now, e.message); return
+            }
+            val settings = koin.get<SettingsRepository>()
+            val matcher = tv.own.owntv.core.epg.EpgAutoMatcher(koin.get(), tv.own.owntv.core.epg.GuideCandidates(koin.get()))
+            for (profile in koin.get<ProfileDao>().getAllOnce()) {
+                val ids = tv.own.owntv.core.repository.activeSourceIds(settings, sourceDao, profile.id, tv.own.owntv.core.model.MediaType.LIVE).filter { it in ours }
+                if (ids.isEmpty()) continue
+                val cust = koin.get<tv.own.owntv.core.customize.CustomizationStore>().observe(profile.id, tv.own.owntv.core.model.MediaType.LIVE).first()
+                val found = matcher.run(cust, ids).applied
+                if (found.isNotEmpty()) koin.get<tv.own.owntv.core.epg.GuideMatches>().match(profile.id, found.toMap())
+            }
+        }
     }
 
     /**
@@ -185,6 +222,12 @@ object MitsflixDefaults {
     // Folder names on disk, not words shown to anyone.
     private const val OLD_FOLDER = "OwnTV"
     private const val NEW_FOLDER = "Mitsflix"
+
+    // The Mitsflix TV guide; addresses, not words shown to anyone (the name is the playlist-style label in EPG sources).
+    private const val GUIDE_URL = "https://mitsflix.com/guide.xml.gz"
+    private const val GUIDE_NAME = "Mitsflix guide"
+    private const val GUIDE_EVERY_MS = 12L * 60 * 60 * 1000
+    private val MITSFLIX_HOSTS = listOf("126762.xyz", "1050263.xyz", "8899987.xyz")
 
     /**
      * Turns the Recent channels row on for every profile that hasn't had it yet. Run at start-up and

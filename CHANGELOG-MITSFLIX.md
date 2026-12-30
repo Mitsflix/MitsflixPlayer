@@ -4,6 +4,9 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
+## v5.2.3.4
+- **A fuller TV guide:** Mitsflix playlists now also get the Mitsflix guide, with listings for around 2,000 channels including Australian, NZ, UK and US sport. It downloads automatically, refreshes twice a day, and matches itself to channels that had no guide. Channels that already had one keep it
+
 ## v5.2.3.3
 - **Bigger on phones:** the app no longer looks zoomed out on phones. Everything is a quarter bigger, and pages scroll for anything that doesn't fit. UI Zoom in Settings still makes it bigger or smaller from there
 - **Full screen on phones and tablets:** the phone's status bar and navigation buttons no longer sit on top of the app (the phone's clock was covering page titles). Swipe in from the edge to bring them back for a moment
