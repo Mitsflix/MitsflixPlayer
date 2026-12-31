@@ -4,6 +4,9 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
+## v5.2.3.6
+- **Favourites saved to your Mitsflix line:** your favourite channels, films and series are kept with your Mitsflix login and come back by themselves on any device: after moving your stick to another TV, reinstalling the app or setting up a new device. Favourites you remove stay removed
+
 ## v5.2.3.5
 - **The Mitsflix guide covers far more channels:** about 3,000, including Australian free-to-air and lifestyle channels (7flix, 10 Shake, Bondi Vet and more). It refreshes every 6 hours and matches itself to your channels after every refresh, including when you tap Sync now in Settings → EPG sources
 

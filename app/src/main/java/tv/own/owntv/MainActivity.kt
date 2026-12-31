@@ -150,6 +150,8 @@ open class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations) visibility.activityStopped()
         handOff.onActivityStopped()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Mitsflix: favourites saved to the customer's line whenever the app is left (Home, TV off).
+        if (!isChangingConfigurations) (application as? OwnTVApp)?.saveFavourites()
     }
 
     override fun onDestroy() {
