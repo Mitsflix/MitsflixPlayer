@@ -44,6 +44,7 @@
 1	technical	app/src/main/java/tv/own/owntv/MitsflixDefaults.kt	OwnTV
 1	regex	app/src/main/java/tv/own/owntv/MitsflixDefaults.kt	^(https?):/*
 1	log	app/src/main/java/tv/own/owntv/MitsflixDefaults.kt	fixed_address
+1	technical	app/src/main/java/tv/own/owntv/MitsflixDefaults.kt	guide_matched_at
 1	protocol	app/src/main/java/tv/own/owntv/MitsflixDefaults.kt	http
 1	technical	app/src/main/java/tv/own/owntv/MitsflixDefaults.kt	https://mitsflix.com/guide.xml.gz
 1	compiler	app/src/main/java/tv/own/owntv/OwnTVApp.kt	DEPRECATION
