@@ -308,11 +308,37 @@ private fun StyledSubtitleView(cues: List<androidx.media3.common.text.Cue>, modi
                 view.setStyle(stock)
             }
             view.setFractionalTextSize(androidx.media3.ui.SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * textScale)
+            // Mitsflix: a chosen size wins over the size a subtitle track sets for itself, and it also
+            // scales picture subtitles (the kind shows like Power Book use, which is why playback hands
+            // over to ExoPlayer for them): before, "Extra large" changed nothing on either.
+            val sized = SubtitleStyle.hasScale(textScale)
+            view.setApplyEmbeddedFontSizes(!sized)
+            val scaled = if (sized) cues.map { scaleBitmap(it, textScale) } else cues
             view.setCues(
-                if (customPosition == SubtitleStyle.Position.DEFAULT) cues else cues.map { anchor(it, customPosition) },
+                if (customPosition == SubtitleStyle.Position.DEFAULT) scaled else scaled.map { anchor(it, customPosition) },
             )
         },
     )
+}
+
+/** Mitsflix: a picture subtitle drawn [scale] times its size, kept centred on the same spot. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private fun scaleBitmap(cue: androidx.media3.common.text.Cue, scale: Float): androidx.media3.common.text.Cue {
+    if (cue.bitmap == null || cue.size == androidx.media3.common.text.Cue.DIMEN_UNSET) return cue
+    val size = (cue.size * scale).coerceAtMost(0.95f)
+    val grow = size / cue.size
+    val b = cue.buildUpon().setSize(size)
+    if (cue.bitmapHeight != androidx.media3.common.text.Cue.DIMEN_UNSET) b.setBitmapHeight(cue.bitmapHeight * grow)
+    // Grow around the picture's centre, and keep it on screen.
+    if (cue.position != androidx.media3.common.text.Cue.DIMEN_UNSET && cue.positionAnchor == androidx.media3.common.text.Cue.ANCHOR_TYPE_START) {
+        b.setPosition((cue.position - (size - cue.size) / 2f).coerceIn(0f, 1f - size))
+    }
+    if (cue.line != androidx.media3.common.text.Cue.DIMEN_UNSET && cue.lineType == androidx.media3.common.text.Cue.LINE_TYPE_FRACTION &&
+        cue.lineAnchor == androidx.media3.common.text.Cue.ANCHOR_TYPE_START && cue.bitmapHeight != androidx.media3.common.text.Cue.DIMEN_UNSET) {
+        val h = cue.bitmapHeight * grow
+        b.setLine((cue.line - (h - cue.bitmapHeight)).coerceIn(0f, 1f - h), androidx.media3.common.text.Cue.LINE_TYPE_FRACTION)
+    }
+    return b.build()
 }
 
 /** Re-anchor a text cue to one of the six fixed screen positions; bitmap cues pass through as-is. */
