@@ -348,6 +348,16 @@ jobs:
           echo "--- Release notes ---"
           cat dist/RELEASE_NOTES.md
 
+      # Mitsflix: keep the release's R8 mapping, so crash reports from customers' devices can be decoded.
+      - name: Keep the crash-decoding map
+        if: env.IS_TAG == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping-${{ github.ref_name }}
+          path: app/build/outputs/mapping/**/mapping.txt
+          retention-days: 90
+          if-no-files-found: warn
+
       - name: Publish GitHub Release
         if: env.IS_TAG == 'true'
         uses: softprops/action-gh-release@v3

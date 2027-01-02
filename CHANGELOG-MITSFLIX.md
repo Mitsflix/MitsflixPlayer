@@ -4,6 +4,9 @@ OwnTV's updates are listed in CHANGELOG.md. Updates made only to Mitsflix Player
 number on top of the OwnTV version they're built on (v5.2.1.1, v5.2.1.2, …) and are listed here.
 The bullets under each version are what the app shows as "What's new".
 
+## v5.2.3.8
+- **Crash reports go to Mitsflix:** if the app ever closes unexpectedly, the details are sent to us the next time you open it, so we can fix it without you having to do anything
+
 ## v5.2.3.7
 - **Subtitle size works on every show:** the size you pick in Settings → Video player → Subtitle style now also applies to shows whose subtitles set their own size or come as pictures (Power Book, for example), where Extra large used to change nothing
 

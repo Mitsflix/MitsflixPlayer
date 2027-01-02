@@ -158,6 +158,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             runCatching { MitsflixDefaults.apply(this@OwnTVApp) }
             // Mitsflix: favourites saved to the customer's line come back (a moved stick, a reinstall, a new device).
             runCatching { MitsflixFavourites.restore(this@OwnTVApp) }
+            // Mitsflix: the last crash, if there was one, goes to Mitsflix so it can be fixed.
+            runCatching { MitsflixCrashReport.sendIfCrashed(this@OwnTVApp) }
         }
         // Mitsflix: English audio by default, per profile (watches for profile changes).
         appScope.launch { runCatching { MitsflixDefaults.englishAudio(this@OwnTVApp) } }
